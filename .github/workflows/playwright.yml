@@ -1,4 +1,5 @@
-name: Playwright E2E
+name: Pruebas E2E con Playwright
+run-name: Pruebas E2E en ${{ github.ref_name }}
 
 on:
   push:
@@ -20,24 +21,24 @@ permissions:
 
 jobs:
   e2e:
-    name: E2E on deployed app
+    name: Pruebas de extremo a extremo en producción
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Checkout repository
+      - name: Obtener el repositorio
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
-      - name: Set up Node.js
+      - name: Configurar Node.js
         uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
-      - name: Install dependencies
+      - name: Instalar dependencias
         run: npm ci
-      - name: Install Playwright Chromium
+      - name: Instalar Chromium de Playwright
         run: npx playwright install --with-deps chromium
-      - name: Run end-to-end tests
+      - name: Ejecutar pruebas end-to-end
         env:
           BEFORE_SHA: ${{ github.event.before }}
           PLAYWRIGHT_BASE_URL: https://jm-workout-front.vercel.app
@@ -70,7 +71,7 @@ jobs:
           fi
 
           npm run test:e2e
-      - name: Upload Playwright report
+      - name: Publicar reporte de Playwright
         if: always()
         uses: actions/upload-artifact@v5
         with:
