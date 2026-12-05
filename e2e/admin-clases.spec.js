@@ -65,7 +65,13 @@ test('el administrador clasifica como anterior una clase de hoy cuyo horario ya 
   const pastClasses = page.getByRole('heading', { name: 'Clases anteriores' }).locator('..');
   const upcomingClasses = page.getByRole('heading', { name: 'Próximas clases' }).locator('..');
 
-  await expect(pastClasses.getByText('Clase de hoy que ya terminó', { exact: true })).toBeVisible();
-  await expect(upcomingClasses.getByText('Clase de hoy que aún no empieza', { exact: true })).toBeVisible();
-  await expect(upcomingClasses.getByText('Clase de hoy que ya terminó', { exact: true })).toHaveCount(0);
+  await expect(
+    pastClasses.getByRole('row', { name: /Clase de hoy que ya terminó/ })
+  ).toBeVisible();
+  await expect(
+    upcomingClasses.getByRole('row', { name: /Clase de hoy que aún no empieza/ })
+  ).toBeVisible();
+  await expect(
+    upcomingClasses.getByRole('row', { name: /Clase de hoy que ya terminó/ })
+  ).toHaveCount(0);
 });

@@ -41,8 +41,7 @@ const ClasesAdmin = () => {
   }
 
   function sortClassesByProximity(classList) {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const now = new Date();
 
     return [...classList].sort((a, b) => {
       const dateA = getClassDateTime(a);
@@ -52,8 +51,8 @@ const ClasesAdmin = () => {
       if (!dateA) return 1;
       if (!dateB) return -1;
 
-      const aIsPast = dateA < today;
-      const bIsPast = dateB < today;
+      const aIsPast = dateA < now;
+      const bIsPast = dateB < now;
 
       if (aIsPast !== bIsPast) return aIsPast ? 1 : -1;
 
@@ -274,22 +273,17 @@ const ClasesAdmin = () => {
     setClassUsersError('');
   };
 
-  const today = useMemo(() => {
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    return d;
-  }, []);
-
   const { upcoming, past } = useMemo(() => {
+    const now = new Date();
     const idx = filteredClasses.findIndex((c) => {
       const dt = getClassDateTime(c);
-      return dt && dt < today;
+      return dt && dt < now;
     });
     return {
       upcoming: idx === -1 ? filteredClasses : filteredClasses.slice(0, idx),
       past: idx === -1 ? [] : filteredClasses.slice(idx),
     };
-  }, [filteredClasses, today]);
+  }, [filteredClasses]);
 
   return (
     <div className="space-y-6">
