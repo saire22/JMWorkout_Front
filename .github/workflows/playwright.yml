@@ -1,5 +1,5 @@
 name: Pruebas E2E con Playwright
-run-name: Pruebas E2E en ${{ github.ref_name }}
+run-name: ${{ github.event.head_commit.message || 'Ejecución manual de pruebas E2E' }}
 
 on:
   push:
