@@ -13,17 +13,23 @@ const defaultDemoClients = [
 ].map((email) => ({ email, password: '123456' }));
 
 function getDemoClients() {
-  const configuredEmail = process.env.E2E_USER_EMAIL;
-  if (!configuredEmail) return defaultDemoClients;
+  const configuredEmails = (
+    process.env.E2E_USER_EMAILS ||
+    process.env.E2E_USER_EMAIL ||
+    ''
+  )
+    .split(',')
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
 
-  const configuredClient = {
-    email: configuredEmail,
-    password: process.env.E2E_USER_PASSWORD || '123456',
-  };
-  return [
-    configuredClient,
-    ...defaultDemoClients.filter((client) => client.email !== configuredEmail),
-  ];
+  if (configuredEmails.length === 0) return defaultDemoClients;
+
+  const password = process.env.E2E_USER_PASSWORD || '123456';
+  const configuredClients = configuredEmails.map((email) => ({ email, password }));
+  const defaultClients = defaultDemoClients.filter(
+    (client) => !configuredEmails.includes(client.email.toLowerCase())
+  );
+  return [...configuredClients, ...defaultClients];
 }
 
 function todayInLima() {
@@ -77,7 +83,7 @@ async function loginAndFindAvailableFutureClass(page) {
         .map((reservation) => reservation.fecha_clase)
     );
 
-    const classItem = classes
+    const candidateClasses = classes
       .filter(
         (candidate) =>
           candidate.estado === 'ACTIVA' &&
@@ -88,13 +94,24 @@ async function loginAndFindAvailableFutureClass(page) {
       .sort(
         (a, b) =>
           a.fecha.localeCompare(b.fecha) || a.hora_inicio.localeCompare(b.hora_inicio)
-      )[0];
+      );
 
-    if (classItem) return { client, classItem };
+    for (const classItem of candidateClasses) {
+      const seatsResponse = await page.request.get(
+        `${API_URL}/classes/${classItem.id_clase}/seats`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      expect(
+        seatsResponse.ok(),
+        `La API debe devolver los espacios de ${classItem.nombre_clase}`
+      ).toBeTruthy();
+      const seats = await seatsResponse.json();
+      if (seats.some((seat) => seat.estado === 'DISPONIBLE')) return { client, classItem };
+    }
   }
 
   throw new Error(
-    'No encontré una clase futura con cupo para las cuentas demo. Revisa las clases disponibles en Railway.'
+    'No encontré una clase futura con espacios libres para las cuentas de prueba. Revisa el mapa de espacios en Railway.'
   );
 }
 
