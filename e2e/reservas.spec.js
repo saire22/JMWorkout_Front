@@ -179,3 +179,10 @@ test('la página informa si falla la petición de reserva', async ({ page }, tes
     contentType: 'image/png',
   });
 });
+
+test('el cliente realiza un pago real por Yape', async () => {
+  test.skip(
+    true,
+    'El flujo Yape de JMGym es simulado y no se conecta a una pasarela de pago real.'
+  );
+});
