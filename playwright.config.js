@@ -13,6 +13,7 @@ export default defineConfig({
     baseURL: process.env.PLAYWRIGHT_BASE_URL || 'https://jm-workout-front.vercel.app',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
+    video: 'on',
   },
   projects: [
     {
