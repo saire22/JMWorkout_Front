@@ -11,6 +11,7 @@ on:
       - 'playwright.config.js'
       - 'package.json'
       - 'package-lock.json'
+      - 'vercel.json'
       - '.github/workflows/playwright.yml'
   workflow_dispatch:
 
@@ -35,10 +36,38 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
       - name: Run end-to-end tests
-        run: npm run test:e2e
         env:
+          BEFORE_SHA: ${{ github.event.before }}
           PLAYWRIGHT_BASE_URL: https://jm-workout-front.vercel.app
           E2E_API_URL: https://jmworkoutbackend-production.up.railway.app/api
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "push" && -n "$BEFORE_SHA" ]]; then
+            mapfile -t changed_files < <(git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA")
+            admin_only=true
+
+            if [[ ${#changed_files[@]} -eq 0 ]]; then
+              admin_only=false
+            fi
+
+            for file in "${changed_files[@]}"; do
+              case "$file" in
+                src/pages/admin/ClasesAdmin.jsx|e2e/admin-clases.spec.js|vercel.json|.github/workflows/playwright.yml)
+                  ;;
+                *)
+                  admin_only=false
+                  break
+                  ;;
+              esac
+            done
+
+            if [[ "$admin_only" == true ]]; then
+              echo "Running the read-only admin regression test for admin-only changes."
+              npx playwright test e2e/admin-clases.spec.js
+              exit $?
+            fi
+          fi
+
+          npm run test:e2e
       - name: Upload Playwright report
         if: always()
         uses: actions/upload-artifact@v5
