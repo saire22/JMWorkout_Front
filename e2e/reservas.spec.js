@@ -10,6 +10,8 @@ const defaultDemoClients = [
   'erick@gmail.com',
   'maria@gmail.com',
   'carlos@gmail.com',
+  'alex@gmail.com',
+  'alejandra@gmail.com',
 ].map((email) => ({ email, password: '123456' }));
 
 function getDemoClients() {
